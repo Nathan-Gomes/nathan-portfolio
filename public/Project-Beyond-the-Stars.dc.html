@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Beyond the Stars | Nathan Gomes</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Beyond the Stars: a dining decision simulator that predicts wait, meals served and rating, then finds the cheapest staffing and meal plan that meets service targets. Simulated data. By Nathan Gomes.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Beyond the Stars: dining decision simulator">
+<meta property="og:description" content="Which staffing and meal-preparation plan meets the service targets at the lowest direct cost?">
+<meta property="og:url" content="https://www.nathan-gomes.com/Project-Beyond-the-Stars.dc.html">
+<link rel="stylesheet" href="./revamp.css">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#16181a; --paper:#fbfaf8; --card:#fff; --line:#e6e2db; --body:#3d4145; --muted:#686c71; --green:#1a6f57; --tint:#edf3f0; --wash:#f4f2ee; --mono:"IBM Plex Mono",ui-monospace,monospace; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:"IBM Plex Sans",ui-sans-serif,system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
+  h1,h2,h3,p,ul,ol,dl,dd,figure { margin:0; text-wrap:pretty; }
+  a { color:var(--ink); }
+  a:hover { color:var(--green); }
+  .wrap { max-width:1160px; margin:0 auto; padding:0 40px; }
+  .eyebrow { font-family:var(--mono); font-size:11px; font-weight:500; letter-spacing:.14em; text-transform:uppercase; color:var(--green); }
+  .head { display:flex; align-items:baseline; justify-content:space-between; gap:32px; padding:26px 0; border-bottom:1px solid var(--line); }
+  .head a { font-family:var(--mono); font-size:12px; letter-spacing:.12em; text-transform:uppercase; text-decoration:none; }
+  .head nav { display:flex; gap:24px; }
+  .head nav a { color:var(--muted); }
+  .hero { display:grid; grid-template-columns:minmax(0,1fr) 250px; gap:64px; align-items:end; padding:76px 0 54px; }
+  .hero h1 { max-width:16ch; margin-top:20px; font-size:clamp(40px,5.2vw,66px); line-height:1.02; letter-spacing:-.02em; }
+  .deck { max-width:61ch; margin-top:24px; font-size:20px; line-height:1.55; color:var(--body); }
+  .callout { max-width:68ch; margin-top:25px; padding:18px 22px; border-left:3px solid var(--green); background:var(--tint); color:#17372c; font-size:17px; line-height:1.55; }
+  .btnrow { display:flex; flex-wrap:wrap; gap:10px; margin-top:28px; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:0 20px; border:1px solid transparent; font-size:15px; font-weight:500; text-decoration:none; }
+  .primary { background:var(--ink); color:#fff; }
+  .primary:hover { background:var(--green); color:#fff; }
+  .ghost { border-color:#d5d0c7; background:#fff; }
+  .facts { display:grid; gap:18px; font-family:var(--mono); font-size:12px; line-height:1.5; }
+  .facts dt { margin-bottom:5px; color:var(--muted); letter-spacing:.08em; text-transform:uppercase; }
+  .facts dd { color:var(--body); }
+  .scoreboard { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1px; border-top:2px solid var(--ink); background:var(--line); }
+  .score { padding:22px 24px; background:#fff; }
+  .score p { font-family:var(--mono); font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); }
+  .score strong { display:block; margin-top:10px; font-size:32px; line-height:1; letter-spacing:-.02em; }
+  .score span { display:block; margin-top:8px; font-size:13px; line-height:1.45; color:var(--body); }
+  main { padding-bottom:94px; }
+  .section { padding-top:84px; }
+  .section-head { display:grid; grid-template-columns:64px minmax(0,1fr); gap:28px; }
+  .num { padding-top:8px; font-family:var(--mono); font-size:12px; letter-spacing:.08em; color:var(--muted); }
+  .section h2 { max-width:26ch; margin-top:12px; font-size:clamp(27px,3vw,35px); line-height:1.15; letter-spacing:-.015em; }
+  .lede { max-width:74ch; margin-top:14px; font-size:17px; line-height:1.62; color:var(--body); }
+  .grid3,.grid2 { display:grid; gap:1px; margin-top:32px; border:1px solid var(--line); background:var(--line); }
+  .grid3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .grid2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .card { padding:28px 26px 30px; background:#fff; }
+  .card .kicker { font-family:var(--mono); font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--green); }
+  .card h3 { margin-top:14px; font-size:20px; line-height:1.25; }
+  .card p { margin-top:10px; color:var(--body); font-size:15px; line-height:1.6; }
+  .workflow { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1px; margin-top:32px; border:1px solid var(--line); background:var(--line); }
+  .step { padding:26px 24px 28px; background:#fff; }
+  .step b { color:var(--green); font-family:var(--mono); font-size:11px; letter-spacing:.08em; }
+  .step h3 { margin-top:14px; font-size:18px; line-height:1.25; }
+  .step p { margin-top:9px; color:var(--body); font-size:14.5px; line-height:1.55; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:15px; }
+  .chips span { padding:4px 8px; background:var(--wash); font-family:var(--mono); font-size:10px; color:var(--body); }
+  .rule-list { margin-top:26px; padding:0; list-style:none; border-top:1px solid var(--line); }
+  .rule-list li { display:grid; grid-template-columns:30px minmax(0,1fr); gap:12px; padding:15px 0; border-bottom:1px solid var(--line); font-size:15.5px; line-height:1.56; color:var(--body); }
+  .rule-list li::before { content:"+"; color:var(--green); font-family:var(--mono); font-size:19px; line-height:1.2; }
+  .table-wrap { overflow-x:auto; margin-top:30px; }
+  table { width:100%; min-width:610px; border-collapse:collapse; font-size:15px; background:#fff; }
+  th { padding:12px 14px; text-align:left; border-bottom:1px solid var(--ink); color:var(--muted); font-family:var(--mono); font-size:10px; font-weight:500; letter-spacing:.08em; text-transform:uppercase; }
+  td { padding:14px; border-bottom:1px solid var(--line); color:var(--body); vertical-align:top; line-height:1.45; }
+  td:first-child { color:var(--ink); font-weight:600; }
+  .note { margin-top:26px; padding:18px 22px; border-left:3px solid var(--green); background:var(--tint); color:#17372c; font-size:16px; line-height:1.6; }
+  .footer { display:flex; justify-content:space-between; gap:24px; padding:26px 0; border-top:1px solid var(--line); color:var(--muted); font-family:var(--mono); font-size:11px; letter-spacing:.06em; text-transform:uppercase; }
+  .footer a { color:var(--muted); text-decoration:none; }
+  @media (max-width:900px) { .hero { grid-template-columns:1fr; gap:36px; } .scoreboard,.workflow { grid-template-columns:repeat(2,minmax(0,1fr)); } .grid3 { grid-template-columns:1fr; } }
+  @media (max-width:700px) { .wrap { padding:0 20px; } .head { align-items:flex-start; } .head nav { gap:14px; flex-wrap:wrap; justify-content:flex-end; } .hero { padding:48px 0 42px; } .deck { font-size:17.5px; } .section { padding-top:64px; } .section-head { grid-template-columns:1fr; gap:0; } .num { padding-top:0; } .grid2,.scoreboard,.workflow { grid-template-columns:1fr; } .btn { width:100%; } .footer { flex-direction:column; } }
+  .shot { margin: 26px 0 0; border: 1px solid var(--line); background: #fff; }
+  .shot img { display: block; width: 100%; height: auto; }
+  .shot figcaption { padding: 12px 14px; background: var(--card); border-top: 1px solid var(--line); font-size: 14px; line-height: 1.5; color: var(--body); }
+  .shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  @media (max-width: 760px) { .shots { grid-template-columns: minmax(0, 1fr); } }
+  .fig { margin-top:30px; border:1px solid var(--line); background:#fff; }
+  .fig img { display:block; width:100%; height:auto; }
+  .fig figcaption { padding:12px 16px; border-top:1px solid var(--line); font-size:14px; line-height:1.55; color:var(--body); }
+  .figs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+  .figs .fig { margin-top:30px; }
+  .arch { margin-top:30px; padding:22px; background:#fff; border:1px solid var(--line); overflow-x:auto; }
+  .arch svg { display:block; min-width:760px; width:100%; height:auto; }
+  @media (max-width:760px) { .figs { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <a href="/">Nathan Gomes</a>
+    <nav><a href="/#projects">Projects</a><a href="https://github.com/Nathan-Gomes/beyond-the-stars" target="_blank" rel="noreferrer">GitHub</a></nav>
+  </header>
+</div>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Operations analytics · Machine learning · Decision support</p>
+      <h1>Beyond the Stars</h1>
+      <p class="deck">A dining decision simulator for institutional food service. It predicts customer wait, meals served and rating from what a manager knows before service, then searches every staffing and meal plan for the cheapest one that meets all three service targets.</p>
+      <p class="callout"><b>The project question:</b> which staffing and meal-preparation plan meets the service targets at the lowest direct cost, and where does prediction add value beyond spreadsheet arithmetic?</p>
+      <div class="btnrow"><a class="btn primary" href="https://github.com/Nathan-Gomes/beyond-the-stars" target="_blank" rel="noreferrer">View source on GitHub</a></div>
+    </div>
+    <dl class="facts">
+      <div><dt>Status</dt><dd>In progress: results publish here once the evaluation run is complete</dd></div>
+      <div><dt>Stack</dt><dd>Python, pandas, scikit-learn, Streamlit, Plotly</dd></div>
+      <div><dt>Evaluation</dt><dd>Chronological 60/20/20 split; historical mean vs Ridge vs Random Forest per target</dd></div>
+      <div><dt>Data</dt><dd>Simulated service periods across several sites; all costs hypothetical</dd></div>
+    </dl>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><span class="num">01</span><div>
+      <p class="eyebrow">What it does</p>
+      <h2>From a lunch forecast to the cheapest plan that still meets the targets</h2>
+      <p class="lede">Direct cost is arithmetic: staff &times; hours &times; hourly rate plus meals &times; ingredient cost. A spreadsheet can do that. What it can't do is say how long the line will be with one fewer employee, or how a stockout affects ratings. Separate models handle those, and a constrained search compares all 182 staffing and meal combinations against the rating, wait and coverage targets.</p>
+    </div></div>
+    <div class="grid3">
+      <div class="card"><p class="kicker">Simulate</p><h3>3,000+ service periods</h3><p>Several sites and calendar dates, demand forecast error, peak arrivals and variable service rates, generated with a fixed seed.</p></div>
+      <div class="card"><p class="kicker">Predict</p><h3>Three separate models</h3><p>Wait, meals served and rating, each compared against a historical mean and Ridge regression, using planning-time inputs only.</p></div>
+      <div class="card"><p class="kicker">Decide</p><h3>Constrained search</h3><p>Cheapest plan that passes every target, a cost-vs-rating frontier, and a side-by-side comparison with the current plan.</p></div>
+    </div>
+  </section>
+</main>
+
+<div class="wrap"><footer class="footer"><span>Beyond the Stars &middot; Nathan Gomes</span><a href="/#projects">All projects</a></footer></div>
+</body>
+</html>

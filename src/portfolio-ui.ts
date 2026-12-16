@@ -103,6 +103,7 @@ function enhance(root: HTMLElement) {
     'Mobile Python lessons, practice, and progress tracking.',
     'Partner prospecting, BANT qualification, and AI-drafted outreach a person reviews.',
     'Incident detection in 2.8 minutes, cause classification, SLO burn rates, and a cited runbook assistant.',
+    'Staffing and meal-plan search: predicted wait, meals served and rating against service targets at the lowest cost.',
   ];
   items.forEach((item, i) => {
     item.classList.add('project-tile');
