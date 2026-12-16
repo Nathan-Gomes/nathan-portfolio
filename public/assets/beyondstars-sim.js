@@ -83,10 +83,10 @@ function frame(container, { width: w0 = 560, height: h0 = 260, m = { t: 14, r: 1
   return { svg, sx, sy, m, width, height };
 }
 
-function targetLine(f, yv, label, above = true) {
+function targetLine(f, yv, label, above = true, left = false) {
   const y = f.sy(yv);
   el("line", { x1: f.m.l, x2: f.width - f.m.r, y1: y, y2: y, stroke: C.muted, "stroke-dasharray": "4 4", "stroke-width": 1.2 }, f.svg);
-  el("text", { x: f.width - f.m.r, y: above ? y - 6 : y + 14, "text-anchor": "end", class: "bts-tick" }, f.svg).textContent = label;
+  el("text", { x: left ? f.m.l + 6 : f.width - f.m.r, y: above ? y - 6 : y + 14, "text-anchor": left ? "start" : "end", class: "bts-label" }, f.svg).textContent = label;
 }
 
 function shape(svg, kind, x, y, size, fill, stroke) {
@@ -314,7 +314,7 @@ function resultsView() {
     xLabel: "Direct cost (CAD)", yLabel: "Predicted rating (out of 5)", xFmt: (v) => `$${v.toLocaleString("en-CA")}`, yFmt: (v) => v.toFixed(1),
     title: `<b>Every supported plan: cost against predicted rating</b> · ${sup.length} of ${r.plans.length} plans inside training support, ${r.plans.filter((p) => p.feasible).length} meet all targets`,
   });
-  targetLine(f, state.minRating, `rating target ${state.minRating.toFixed(2)}`);
+  targetLine(f, state.minRating, `rating target ≥ ${state.minRating.toFixed(2)}`, true, true);
   const plansSorted = [...sup].sort((a, b) => a.feasible - b.feasible);
   for (const p of plansSorted) {
     const x = f.sx(p.cost), y = f.sy(p.rating);
@@ -347,8 +347,8 @@ function resultsView() {
   const status = (p) => (p.feasible ? '<span class="bts-ok">✓ Meets targets</span>' : !p.supported ? '<span class="bts-miss">✗ Outside training support</span>' : `<span class="bts-miss">✗ Misses ${p.failed.join(", ")}</span>`);
   const table = document.createElement("div");
   table.className = "bts-table-wrap";
-  table.innerHTML = `<table class="bts-table"><thead><tr><th>Plan</th><th>Staff</th><th>Meals</th><th>Rating</th><th>Wait</th><th>Coverage</th><th>Leftovers</th><th>Direct cost</th><th>vs current</th><th>Status</th></tr></thead><tbody>
-    ${rows.map(([label, p]) => `<tr><td>${label}</td><td>${p.staff}</td><td>${p.meals}</td><td>${p.rating.toFixed(2)}</td><td>${p.wait.toFixed(1)} min</td><td>${pct(p.coverage)}</td><td>${p.leftovers.toFixed(0)}</td><td>${money(p.cost)}</td><td>${signed(p.cost - cur.cost)}</td><td>${status(p)}</td></tr>`).join("")}
+  table.innerHTML = `<table class="bts-table"><thead><tr><th>Plan</th><th>Staff</th><th>Meals</th><th>Rating</th><th>Wait min</th><th>Coverage</th><th>Left-overs</th><th>Direct cost</th><th>vs current</th><th>Status</th></tr></thead><tbody>
+    ${rows.map(([label, p]) => `<tr><td>${label}</td><td>${p.staff}</td><td>${p.meals}</td><td>${p.rating.toFixed(2)}</td><td>${p.wait.toFixed(1)}</td><td>${pct(p.coverage)}</td><td>${p.leftovers.toFixed(0)}</td><td>${money(p.cost)}</td><td>${signed(p.cost - cur.cost)}</td><td>${status(p)}</td></tr>`).join("")}
     </tbody></table>`;
   view.appendChild(table);
   const notes = [];
