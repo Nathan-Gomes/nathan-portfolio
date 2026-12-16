@@ -7,7 +7,7 @@
 <meta name="description" content="Beyond the Stars: a dining decision simulator that predicts wait, meals served and rating, then finds the cheapest staffing and meal plan that meets service targets. Simulated data. By Nathan Gomes.">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Beyond the Stars: dining decision simulator">
-<meta property="og:description" content="Which staffing and meal-preparation plan meets the service targets at the lowest direct cost?">
+<meta property="og:description" content="Checks 182 staffing and meal plans for the cheapest one meeting rating, wait and coverage targets; Random Forest beats a historical mean and Ridge on all three targets, and a spreadsheet rule comes within 1.84 meals on one.">
 <meta property="og:url" content="https://www.nathan-gomes.com/Project-Beyond-the-Stars.dc.html">
 <link rel="stylesheet" href="./revamp.css">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
@@ -90,6 +90,66 @@
   .arch { margin-top:30px; padding:22px; background:#fff; border:1px solid var(--line); overflow-x:auto; }
   .arch svg { display:block; min-width:760px; width:100%; height:auto; }
   @media (max-width:760px) { .figs { grid-template-columns:1fr; } }
+
+  /* Interactive simulator */
+  #bts-app { margin-top:32px; border:1px solid var(--line); background:#fcfbf9; font-size:15px; color:var(--ink); }
+  #bts-app.bts-fs { overflow:auto; padding:10px 18px; background:#fcfbf9; }
+  #bts-app.bts-fs .bts-body { grid-template-columns:270px minmax(0,1fr); }
+  #bts-app button { font:inherit; cursor:pointer; }
+  .bts-bar { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 20px; border-bottom:1px solid var(--line); background:#fff; flex-wrap:wrap; }
+  .bts-brand { font-size:17px; color:var(--muted); } .bts-brand b { color:var(--ink); }
+  .bts-bar-right { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .bts-badge { font-size:12.5px; font-weight:600; border:1.5px solid var(--ink); padding:4px 10px; background:#fff; }
+  .bts-btn { min-height:40px; padding:0 16px; border:1px solid #d5d0c7; background:#fff; font-weight:500; }
+  .bts-primary { background:var(--ink); color:#fff; border-color:var(--ink); } .bts-primary:hover { background:var(--green); border-color:var(--green); }
+  .bts-ghost:hover { border-color:var(--ink); }
+  .bts-demo { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:12px 20px; border-bottom:1px solid var(--line); background:var(--wash); }
+  .bts-demo-label { font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-right:4px; }
+  .bts-demo button { padding:7px 12px; border:1px solid #d5d0c7; background:#fff; font-size:14px; }
+  .bts-demo button.on { background:var(--green); color:#fff; border-color:var(--green); }
+  .bts-body { display:grid; grid-template-columns:250px minmax(0,1fr); }
+  .bts-controls { padding:18px 18px 20px; border-right:1px solid var(--line); background:#fff; }
+  .bts-actions { display:grid; gap:8px; margin-bottom:14px; }
+  .bts-ctl { display:block; margin-top:12px; } .bts-ctl > span { display:flex; justify-content:space-between; gap:8px; font-size:13.5px; color:var(--body); }
+  .bts-ctl output { font-family:var(--mono); font-size:12.5px; color:var(--ink); font-weight:600; }
+  .bts-ctl input { width:100%; margin-top:6px; accent-color:var(--green); }
+  .bts-group { margin-top:20px; padding-top:12px; border-top:1px solid var(--line); font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+  .bts-fine { margin-top:16px; font-size:12.5px; color:var(--muted); line-height:1.45; }
+  .bts-main { min-width:0; padding:16px 20px 20px; }
+  .bts-tabs { display:flex; flex-wrap:wrap; gap:0; margin-bottom:16px; border-bottom:1px solid var(--line); }
+  .bts-tabs button { padding:9px 14px; border:0; border-bottom:2px solid transparent; background:none; color:var(--muted); font-weight:500; }
+  .bts-tabs button[aria-selected="true"] { color:var(--ink); border-bottom-color:var(--green); }
+  .bts-tiles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+  .bts-tile { padding:12px 14px; background:#fff; border:1px solid var(--line); }
+  .bts-tile .k { font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+  .bts-tile .v { margin-top:6px; font-size:30px; font-weight:600; letter-spacing:-.02em; line-height:1.1; } .bts-tile .v small { font-size:15px; font-weight:400; color:var(--muted); }
+  .bts-tile .t { margin-top:4px; font-size:13.5px; color:var(--body); }
+  .bts-delta { display:block; margin-top:4px; font-family:var(--mono); font-size:11.5px; color:var(--muted); }
+  .bts-ok { color:var(--green); font-weight:600; } .bts-miss { color:#b8541a; font-weight:600; }
+  .bts-status { margin-top:12px; padding:11px 14px; border-left:3px solid; font-weight:600; display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px 16px; }
+  .bts-status span { font-weight:400; font-size:13.5px; color:var(--body); }
+  .bts-status.ok { border-color:var(--green); background:var(--tint); color:#17372c; } .bts-status.miss { border-color:#b8541a; background:#fbefe7; color:#6e2f0c; }
+  .bts-two { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:14px; }
+  .bts-three { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+  .bts-chart { padding:12px 14px 10px; background:#fff; border:1px solid var(--line); min-width:0; }
+  .bts-chart-title { font-size:13.5px; color:var(--muted); line-height:1.4; margin-bottom:6px; } .bts-chart-title b { color:var(--ink); }
+  .bts-svg { display:block; width:100%; height:auto; overflow:visible; }
+  .bts-tick { font-family:"IBM Plex Sans",sans-serif; font-size:12px; fill:var(--muted); }
+  .bts-axis { font-family:"IBM Plex Sans",sans-serif; font-size:12.5px; fill:var(--body); }
+  .bts-label { font-family:"IBM Plex Sans",sans-serif; font-size:12.5px; fill:var(--ink); font-weight:600; paint-order:stroke; stroke:#fff; stroke-width:3px; }
+  .bts-legend { display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:6px; font-size:13px; color:var(--body); }
+  .bts-legend span { display:inline-flex; align-items:center; gap:6px; }
+  .bts-table-wrap { overflow-x:auto; margin-top:14px; }
+  .bts-table { width:100%; min-width:720px; border-collapse:collapse; background:#fff; font-size:14.5px; }
+  .bts-table th { padding:9px 10px; text-align:right; border-bottom:1px solid var(--ink); font-family:var(--mono); font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:500; }
+  .bts-table td { padding:10px; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap; }
+  .bts-table th:first-child, .bts-table td:first-child { text-align:left; } .bts-table th:last-child, .bts-table td:last-child { text-align:left; }
+  .bts-note { margin-top:12px; font-size:13.5px; color:var(--muted); line-height:1.5; }
+  .bts-facts { padding:14px 16px; background:#fff; border:1px solid var(--line); font-size:14.5px; line-height:1.55; color:var(--body); }
+  .bts-facts p + p { margin-top:10px; } .bts-facts b { color:var(--ink); }
+  .bts-empty { padding:48px 24px; text-align:center; background:#fff; border:1px solid var(--line); } .bts-empty p { margin-bottom:16px; color:var(--body); }
+  .bts-tip { position:fixed; z-index:50; display:none; max-width:280px; padding:9px 11px; background:#fff; border:1px solid var(--line); box-shadow:0 6px 18px rgba(0,0,0,.08); font:13px/1.5 "IBM Plex Sans",sans-serif; color:var(--ink); pointer-events:none; }
+  @media (max-width:900px) { .bts-body, #bts-app.bts-fs .bts-body { grid-template-columns:1fr; } .bts-controls { border-right:0; border-bottom:1px solid var(--line); } .bts-two,.bts-three { grid-template-columns:1fr; } .bts-tiles { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 </style>
 </head>
 <body>
@@ -105,29 +165,92 @@
     <div>
       <p class="eyebrow">Operations analytics · Machine learning · Decision support</p>
       <h1>Beyond the Stars</h1>
-      <p class="deck">A dining decision simulator for institutional food service. It predicts customer wait, meals served and rating from what a manager knows before service, then searches every staffing and meal plan for the cheapest one that meets all three service targets.</p>
+      <p class="deck">A dining decision simulator for institutional food service. It predicts customer wait, meals served and rating from what a manager knows before service, then checks all 182 staffing and meal plans for the cheapest one that meets every service target.</p>
       <p class="callout"><b>The project question:</b> which staffing and meal-preparation plan meets the service targets at the lowest direct cost, and where does prediction add value beyond spreadsheet arithmetic?</p>
-      <div class="btnrow"><a class="btn primary" href="https://github.com/Nathan-Gomes/beyond-the-stars" target="_blank" rel="noreferrer">View source on GitHub</a></div>
+      <div class="btnrow"><a class="btn primary" href="#simulator">Try the simulator</a><a class="btn ghost" href="https://github.com/Nathan-Gomes/beyond-the-stars" target="_blank" rel="noreferrer">View source on GitHub</a></div>
     </div>
     <dl class="facts">
-      <div><dt>Status</dt><dd>In progress: results publish here once the evaluation run is complete</dd></div>
       <div><dt>Stack</dt><dd>Python, pandas, scikit-learn, Streamlit, Plotly</dd></div>
-      <div><dt>Evaluation</dt><dd>Chronological 60/20/20 split; historical mean vs Ridge vs Random Forest per target</dd></div>
-      <div><dt>Data</dt><dd>Simulated service periods across several sites; all costs hypothetical</dd></div>
+      <div><dt>Evaluation</dt><dd>Chronological 60/20/20 split by date; models chosen on validation before one test run</dd></div>
+      <div><dt>Data</dt><dd>3,200 simulated service periods, 4 sites, 800 dates; all costs hypothetical</dd></div>
+      <div><dt>Checks</dt><dd>121 automated tests, CI, and a run manifest hashing data, models and screenshots</dd></div>
     </dl>
   </section>
 
-  <section class="section">
+  <section class="scoreboard" aria-label="Headline results">
+    <div class="score"><p>Rating error</p><strong>0.31</strong><span>points out of 5 for Random Forest, vs 0.49 for the historical mean</span></div>
+    <div class="score"><p>Wait error</p><strong>14.6 min</strong><span>vs 24.8 for the historical mean; still large near overload</span></div>
+    <div class="score"><p>Spreadsheet rule</p><strong>1.84 meals</strong><span>the gap between a capacity rule and the model for meals served</span></div>
+    <div class="score"><p>Default lunch</p><strong>+CAD 266</strong><span>for the cheapest plan meeting all three targets (6 staff, 220 meals)</span></div>
+  </section>
+
+
+  <section class="section" id="simulator">
     <div class="section-head"><span class="num">01</span><div>
+      <p class="eyebrow">Try it</p>
+      <h2>The simulator, running in your browser</h2>
+      <p class="lede">Move the sliders or step through the guided demo. Predictions come from the trained Random Forest models, exported for every plan on this grid; cost, coverage, target checks and the plan search run here with the same rules as the Python app, and a parity check confirms both pick the same plans.</p>
+    </div></div>
+    <div id="bts-app" data-src="assets/beyondstars-data.json"><p style="padding:24px">Loading the simulator&hellip; (requires JavaScript)</p></div>
+    <script type="module" src="assets/beyondstars-sim.js"></script>
+  </section>
+  <section class="section">
+    <div class="section-head"><span class="num">02</span><div>
       <p class="eyebrow">What it does</p>
       <h2>From a lunch forecast to the cheapest plan that still meets the targets</h2>
-      <p class="lede">Direct cost is arithmetic: staff &times; hours &times; hourly rate plus meals &times; ingredient cost. A spreadsheet can do that. What it can't do is say how long the line will be with one fewer employee, or how a stockout affects ratings. Separate models handle those, and a constrained search compares all 182 staffing and meal combinations against the rating, wait and coverage targets.</p>
+      <p class="lede">Direct cost is arithmetic: staff &times; hours &times; hourly rate plus meals &times; ingredient cost. A spreadsheet handles that. What it can't do is say how long the line gets with one fewer employee, or how running out of food affects ratings. Separate models predict those, and a constrained search compares every plan against rating, wait and coverage targets.</p>
     </div></div>
     <div class="grid3">
-      <div class="card"><p class="kicker">Simulate</p><h3>3,000+ service periods</h3><p>Several sites and calendar dates, demand forecast error, peak arrivals and variable service rates, generated with a fixed seed.</p></div>
-      <div class="card"><p class="kicker">Predict</p><h3>Three separate models</h3><p>Wait, meals served and rating, each compared against a historical mean and Ridge regression, using planning-time inputs only.</p></div>
-      <div class="card"><p class="kicker">Decide</p><h3>Constrained search</h3><p>Cheapest plan that passes every target, a cost-vs-rating frontier, and a side-by-side comparison with the current plan.</p></div>
+      <div class="card"><p class="kicker">Simulate</p><h3>3,200 service periods</h3><p>Four sites, 800 dates, forecast error, peak-hour arrivals and variable service rates, from a fixed seed. Every generating equation is documented.</p></div>
+      <div class="card"><p class="kicker">Predict</p><h3>Three separate models</h3><p>Wait, meals served and rating, each compared across a historical mean, Ridge regression and Random Forest, using planning-time inputs only.</p></div>
+      <div class="card"><p class="kicker">Decide</p><h3>Constrained search</h3><p>The cheapest plan that passes every target, a cost-vs-rating frontier, and a side-by-side comparison with the current plan.</p></div>
     </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><span class="num">03</span><div>
+      <p class="eyebrow">Results</p>
+      <h2>Prediction helps for wait and rating; a simple rule is close for meals served</h2>
+      <p class="lede">All three models were tuned on training and validation dates, chosen on validation error with a rule fixed in advance (keep the simpler model if it is within 2% of the best), then scored once on 640 held-out service periods.</p>
+    </div></div>
+    <div class="table-wrap"><table>
+      <tr><th>Model</th><th>Rating MAE (points)</th><th>Wait MAE (min)</th><th>Meals served MAE</th></tr>
+      <tr><td>Historical mean</td><td>0.485</td><td>24.85</td><td>31.71</td></tr>
+      <tr><td>Ridge regression</td><td>0.376</td><td>17.13</td><td>10.90</td></tr>
+      <tr><td><b>Random Forest</b></td><td><b>0.306</b></td><td><b>14.63</b></td><td><b>9.48</b></td></tr>
+      <tr><td>Capacity rule: min(meals, forecast)</td><td>–</td><td>–</td><td>11.31</td></tr>
+    </table></div>
+    <div class="shots">
+      <figure class="shot"><img src="assets/beyondstars-evaluation.png" alt="Model evaluation view: test error table with Random Forest lowest in every column, split dates and the capacity-rule baseline" loading="lazy"><figcaption>The Streamlit app&rsquo;s evaluation view (1600&times;900 capture). It reads the same saved report; tests check the two agree.</figcaption></figure>
+      <figure class="shot"><img src="assets/beyondstars-plans.png" alt="Plan comparison: scatter of direct cost against predicted rating with feasible plans, frontier, current and selected plans, and a comparison table" loading="lazy"><figcaption>The Streamlit app after Compare plans: 132 of 182 plans inside training support, 42 meet every target. The cheapest is 6 staff and 220 meals at CAD 1,518.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><span class="num">04</span><div>
+      <p class="eyebrow">Guardrails</p>
+      <h2>Built so a result can't quietly overstate itself</h2>
+    </div></div>
+    <ul class="rule-list">
+      <li><span>No leakage: actual demand, peak arrivals and service rates never reach the models. Encoding and scaling are fitted inside pipelines on training rows only.</span></li>
+      <li><span>No extrapolation: plans outside the 1st&ndash;99th percentile of training support are excluded from the search, and the app flags them.</span></li>
+      <li><span>No relaxed targets: if nothing qualifies, the app shows shortfalls and the nearest plans, labelled infeasible.</span></li>
+      <li><span>One source of numbers: evaluation, scenarios, screenshots and README figures are generated, hashed in a run manifest and cross-checked by tests.</span></li>
+      <li><span>Search checked against an independent brute-force loop across eight target and cost settings.</span></li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><span class="num">05</span><div>
+      <p class="eyebrow">Limitations</p>
+      <h2>What this does not show</h2>
+    </div></div>
+    <ul class="rule-list">
+      <li><span>The data is simulated. Any pattern the models find was written into the generator, so accuracy here says nothing about a real dining operation.</span></li>
+      <li><span>Predictions are associations, not causal effects of changing staff or meals. Showing business impact would take a controlled trial on real data.</span></li>
+      <li><span>Wait is hard to predict near overload: a plan predicted at 14 minutes is not reliably under a 15-minute target.</span></li>
+      <li><span>Direct cost excludes overhead, benefits, taxes and revenue; cost differences are not profit or savings.</span></li>
+    </ul>
   </section>
 </main>
 
